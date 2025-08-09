@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Kalkulator Matriks</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #74ABE2, #5563DE);
+        color: #fff;
+        text-align: center;
+        margin: 0;
+        padding: 0;
+    }
+    h1 {
+        margin-top: 20px;
+    }
+    .container {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 30px;
+        margin-top: 20px;
+    }
+    .matrix {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 15px;
+        border-radius: 10px;
+    }
+    table {
+        margin: auto;
+    }
+    input[type="number"] {
+        width: 50px;
+        text-align: center;
+        padding: 5px;
+        border: none;
+        border-radius: 5px;
+    }
+    .controls {
+        margin-top: 15px;
+    }
+    button {
+        margin: 5px;
+        padding: 8px 15px;
+        border: none;
+        background: #ffca28;
+        color: #000;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+    button:hover {
+        background: #ffc107;
+    }
+    .result {
+        margin-top: 20px;
+    }
+</style>
+</head>
+<body>
+
+<h1>Kalkulator Matriks</h1>
+
+<div class="controls">
+    Baris: <input type="number" id="rows" value="2" min="1">
+    Kolom: <input type="number" id="cols" value="2" min="1">
+    <button onclick="generateMatrices()">Buat Matriks</button>
+</div>
+
+<div class="container">
+    <div class="matrix" id="matrixA"></div>
+    <div class="matrix" id="matrixB"></div>
+</div>
+
+<div class="controls">
+    <button onclick="operate('add')">Tambah</button>
+    <button onclick="operate('subtract')">Kurang</button>
+    <button onclick="operate('multiply')">Kali</button>
+    <button onclick="operate('divide')">Bagi</button>
+    <button onclick="transpose('A')">Transpose A</button>
+    <button onclick="transpose('B')">Transpose B</button>
+</div>
+
+<div class="result" id="result"></div>
+
+<script>
+function generateMatrices() {
+    let rows = parseInt(document.getElementById('rows').value);
+    let cols = parseInt(document.getElementById('cols').value);
+
+    let matrixAHTML = "<h3>Matriks A</h3><table>";
+    for (let i = 0; i < rows; i++) {
+        matrixAHTML += "<tr>";
+        for (let j = 0; j < cols; j++) {
+            matrixAHTML += `<td><input type="number" id="A-${i}-${j}" value="0"></td>`;
+        }
+        matrixAHTML += "</tr>";
+    }
+    matrixAHTML += "</table>";
+    document.getElementById('matrixA').innerHTML = matrixAHTML;
+
+    let matrixBHTML = "<h3>Matriks B</h3><table>";
+    for (let i = 0; i < rows; i++) {
+        matrixBHTML += "<tr>";
+        for (let j = 0; j < cols; j++) {
+            matrixBHTML += `<td><input type="number" id="B-${i}-${j}" value="0"></td>`;
+        }
+        matrixBHTML += "</tr>";
+    }
+    matrixBHTML += "</table>";
+    document.getElementById('matrixB').innerHTML = matrixBHTML;
+}
+
+function getMatrix(idPrefix) {
+    let rows = parseInt(document.getElementById('rows').value);
+    let cols = parseInt(document.getElementById('cols').value);
+    let matrix = [];
+    for (let i = 0; i < rows; i++) {
+        let row = [];
+        for (let j = 0; j < cols; j++) {
+            row.push(parseFloat(document.getElementById(`${idPrefix}-${i}-${j}`).value));
+        }
+        matrix.push(row);
+    }
+    return matrix;
+}
+
+function displayMatrix(matrix) {
+    let html = "<h3>Hasil</h3><table>";
+    for (let i = 0; i < matrix.length; i++) {
+        html += "<tr>";
+        for (let j = 0; j < matrix[i].length; j++) {
+            html += `<td><input type="number" value="${matrix[i][j]}" readonly></td>`;
+        }
+        html += "</tr>";
+    }
+    html += "</table>";
+    document.getElementById('result').innerHTML = html;
+}
+
+function operate(type) {
+    let A = getMatrix('A');
+    let B = getMatrix('B');
+    let rows = A.length;
+    let cols = A[0].length;
+    let result = [];
+
+    for (let i = 0; i < rows; i++) {
+        let row = [];
+        for (let j = 0; j < cols; j++) {
+            if (type === 'add') row.push(A[i][j] + B[i][j]);
+            else if (type === 'subtract') row.push(A[i][j] - B[i][j]);
+            else if (type === 'multiply') row.push(A[i][j] * B[i][j]);
+            else if (type === 'divide') row.push(B[i][j] !== 0 ? A[i][j] / B[i][j] : '∞');
+        }
+        result.push(row);
+    }
+    displayMatrix(result);
+}
+
+function transpose(which) {
+    let M = getMatrix(which);
+    let result = M[0].map((_, colIndex) => M.map(row => row[colIndex]));
+    displayMatrix(result);
+}
+
+generateMatrices();
+</script>
+
+</body>
+</html>
